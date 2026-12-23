@@ -50,7 +50,7 @@ One period is harder than a short game from all the years. Five random people ar
 Learn It is the gentlest mode. It teaches one era, then quizzes you on just that era, with no score or timer.
 
 1. You pick an era from the chart or the list.
-2. Each person comes up in turn with their name, their years in office and something to remember them by. Their time in office lights up on the chart.
+2. Each person comes up in turn with their name, their years in office and something to remember them by. Their time in office lights up on the chart, beside whoever was leading the other country.
 3. A short quiz follows on only those people. Round 1 gives you what you just read, without the name, and you pick who it was. A miss shows the right answer, and that person comes back until you've got them all.
 4. In round 2, you put the whole era in order. Anyone in the wrong spot is marked, and you keep going until the line is right.
 
@@ -79,7 +79,7 @@ People come up one at a time, and you put each one in a pile: prime minister, pr
 - **Full game:** all 93 people, once each.
 - **Right:** the pile turns green and you score 1 point.
 - **Wrong:** the pile you picked turns red, and the right one turns yellow.
-- **Card color:** the card stays plain until you answer, because its color would give away the country.
+- **Card color:** the card stays gray until you answer, because its color would give away the job.
 
 "Neither" means never prime minister or president. It doesn't mean "never head of state", because a prime minister isn't one. Canada's head of state is the King.
 
@@ -134,7 +134,7 @@ Eight prime ministers are listed on the left and eight presidents, shuffled, on 
 
 ### Name It
 
-You name one person at a time. You either pick from five choices or type the answer. Until there are real pictures, the question is a clue, because a placeholder has the name on it. After that, players can choose pictures or clues, and the picture game only deals people who have one.
+You name one person at a time. You either pick from five choices or type the answer. The question is the same clue that Learn It teaches. Once there are real pictures, players can choose those instead, and the picture game only deals people who have one. A placeholder can't be a question, because it has the name on it.
 
 - **Right:** you score 1 point.
 - **Wrong:** the correct answer is shown.
@@ -155,10 +155,10 @@ They fit because the president does a job that Canada splits between the prime m
 
 ## Pictures
 
-Everyone starts with a placeholder: a plain card with their name on it.
+Each person has a card: an oval picture on a colored mount, with their name under it, like the portrait cards people collected in the 1800s. Presidents' cards are blue, prime ministers' are red, and governors general's are gold. Until there's a real picture, the oval holds a plain figure, and the card works as a placeholder.
 
-- **Adding a picture:** put it in `pictures/`, named for the person, such as `pearson.jpg`. It replaces the placeholder with no other changes. [pictures/README.md](../pictures/README.md) lists everyone's file name.
-- **How they look:** every picture gets the same crop and a single tint, so a flag, a paint style or a color photo doesn't give the answer away.
+- **Adding a picture:** put it in `pictures/`, named for the person, such as `pearson.jpg`. On the live site, it replaces the placeholder with no other changes. [pictures/README.md](../pictures/README.md) lists everyone's file name.
+- **How they look:** every picture is cropped to the same oval and shown in black and white, so a flag, a paint style or a color photo is less of a giveaway.
 - **Rights:** pictures should be in the public domain, because the repo and the site are public.
 
 Once there's at least one picture, a switch can hide the names on them for a harder game. Placeholders always show the name.
@@ -182,7 +182,7 @@ Players choose everything on the start screen, and the game remembers their last
 | Length | 15 people, one period or everyone | Place It and Race It |
 | Length | 15 people or everyone | Sort It and Name It |
 | Years | All years or one period | Order It |
-| Ask with | Pictures or clues | Name It, once there are pictures |
+| Ask with | Clues or pictures | Name It, once there are pictures |
 | Answer by | Picking from five or typing | Name It |
 | Names on pictures | On or off | Sort It, Place It, Race It, Order It and Match It, once there are pictures |
 | Coaching | On or off | Sort It, Place It, Race It and Name It |
@@ -198,6 +198,8 @@ Coaching explains wrong guesses, and it starts on. It helps people learn but can
 ## Look
 
 The Map Game looks like a page from an atlas, and this looks like its companion: a printed chart of history. Years run down the page, with the presidents in one column and the prime ministers in the other, each drawn as long as their time in office. The black and white blocks around a map's edge become a scale of decades.
+
+On a phone held upright, where there's less room, the years on the start screen run across instead.
 
 The two games share typefaces, buttons and highlight colors. The Map Game has a pale blue background with plum buttons, and this one swaps them around: pale plum with deep blue buttons.
 

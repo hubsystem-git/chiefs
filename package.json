@@ -1,0 +1,12 @@
+{
+  "name": "chiefs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Canada & US Leaders Game: learn Canada's prime ministers, the US presidents, and who led at the same time.",
+  "scripts": {
+    "start": "npx --yes serve .",
+    "test": "node --test",
+    "pictures": "node tools/list-pictures.mjs"
+  }
+}

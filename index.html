@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Canada &amp; US Leaders Game</title>
+<meta name="claude:search" content="A history game about Canada's prime ministers and the US presidents. Players learn one era at a time from short lessons, sort people into prime minister, president or neither, build a timeline by dragging or tapping, put five people in order, match leaders from the same years and name someone from a clue. It looks like a printed chart of history, with blocks for each time in office on pale plum paper. Similar to a presidents quiz or a timeline card game.">
+<meta name="description" content="A game for learning Canada's prime ministers, the US presidents, what order they came in, and who led at the same time.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#dfcbdb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2b1c2b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Leaders">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div class="loading"><h1>Canada &amp; US Leaders Game</h1><p id="loading">Unrolling the timeline…</p></div>
+</div>
+<noscript>This game needs JavaScript.</noscript>
+<script>
+// Just after an update, a browser can hold a mix of old and new files that don't fit together.
+// If that stops the game from starting, fetch them all again, once.
+addEventListener('error', async () => {
+  if (!document.getElementById('loading')) return;
+  try {
+    if (sessionStorage.getItem('refetched')) return;
+    sessionStorage.setItem('refetched', 'yes');
+    await Promise.all(performance.getEntriesByType('resource').map(r => fetch(r.name, { cache: 'reload' })));
+    location.reload();
+  } catch { /* leave the loading message up */ }
+});
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
