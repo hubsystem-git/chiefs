@@ -20,6 +20,7 @@ for (const names of ['names', 'faces']) {
   add('match', '-', '-', '-', '-', '-', names, '-');
 }
 for (const coach of ['coach', 'alone']) for (const ask of ['clues', 'pictures']) for (const by of ['pick', 'type']) for (const [deck, gg] of decks) for (const length of ['short', 'full']) add('name', deck, gg, length, ask, by, 'names', coach);
+for (const coach of ['coach', 'alone']) for (const [deck, gg] of decks) for (const length of ['short', 'full']) add('picture', deck, gg, length, '-', '-', 'faces', coach);
 
 // ---------- bits ----------
 const fixed = (n, size) => n.toString(2).padStart(size, '0');

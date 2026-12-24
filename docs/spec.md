@@ -1,6 +1,6 @@
 # Canada & US Leaders Game: spec
 
-Canada & US Leaders Game is a web game for learning Canada's 24 prime ministers and the 45 people who have been US president: who they were, what order they came in, and who was leading next door at the time. It has seven modes, and 31 governors general can be added. It's a companion to the [Canada & US Map Game](https://github.com/hubsystem-git/geogame), and it works the same way: designed for iPad first, and playable on phones and computers from a link that can be shared.
+Canada & US Leaders Game is a web game for learning Canada's 24 prime ministers and the 45 people who have been US president: who they were, what order they came in, and who was leading next door at the time. It has eight modes, and 31 governors general can be added. It's a companion to the [Canada & US Map Game](https://github.com/hubsystem-git/geogame), and it works the same way: designed for iPad first, and playable on phones and computers from a link that can be shared.
 
 ## Decks
 
@@ -33,7 +33,7 @@ The timeline modes can use one period instead of all the years. A term belongs t
 
 One period is harder than a short game from all the years. Five random people are about 37 years apart on average, but five from one period are only about 10.
 
-## The seven modes
+## The eight modes
 
 | Mode | What you do | Guesses | Score |
 | --- | --- | --- | --- |
@@ -44,6 +44,7 @@ One period is harder than a short game from all the years. Five random people ar
 | Order It | Put five people in order | One check per line | 1 point each |
 | Match It | Draw lines between leaders from the same years | One check at the end | 1 point per pair |
 | Name It | Name the person | 1 | 1 point |
+| Picture It | Find the picture that goes with a name | 1 | 1 point |
 
 ### Learn It
 
@@ -139,6 +140,15 @@ You name one person at a time. You either pick from five choices or type the ans
 - **Right:** you score 1 point.
 - **Wrong:** the correct answer is shown.
 
+### Picture It
+
+This is Name It the other way around. You get a name and six pictures, and you tap the one that goes with the name.
+
+- **Right:** the picture turns green and you score 1 point.
+- **Wrong:** the picture you tapped turns red, and the right one turns yellow.
+- **After either one:** all six pictures get their names, so a miss teaches six faces instead of one.
+- **Who comes up:** only people with a real picture, once at least six people in the deck have one. Until then it uses everyone's placeholders. Those have names on them, so it's only a tryout, and the score isn't saved.
+
 ## Governors general
 
 A switch adds Canada's 31 governors general since 1867, from Lord Monck to Louise Arbour. It starts off, because the ones before 1952 were British lords that few players will know.
@@ -147,7 +157,7 @@ With it on:
 
 - **Sort It** gets a fourth pile and deals 16 people, four from each. With it off, a few well-known governors general can turn up as "neither".
 - **Place It, Race It and Order It** add their 31 cards, for 107 on Canada + US.
-- **Name It** adds them to the deck.
+- **Name It and Picture It** add them to the deck.
 - **Learn It** gets five more eras.
 - **Match It** stays the same.
 
@@ -168,6 +178,7 @@ Once there's at least one picture, a switch can hide the names on them for a har
 Wrong choices are picked to be plausible, and typing is forgiving.
 
 - **Choosing a name:** the right answer comes with four people who held the same office at around the same time.
+- **Choosing a picture:** the same, but with five other people. If there aren't enough pictures from that office yet, the other country's leaders fill in.
 - **Typing a name:** the last name is enough. Upper or lower case, accents, punctuation and small typos don't matter, and nicknames people use count, such as FDR, JFK and Dief.
 - **Shared last names:** typing just "Bush" or "Trudeau" gets asked which one, and doesn't use up the guess.
 
@@ -180,12 +191,12 @@ Players choose everything on the start screen, and the game remembers their last
 | Deck | Canada, US or Canada + US | All modes except Sort It and Match It |
 | Governors general | On or off | All modes except Match It, and not on the US deck |
 | Length | 15 people, one period or everyone | Place It and Race It |
-| Length | 15 people or everyone | Sort It and Name It |
+| Length | 15 people or everyone | Sort It, Name It and Picture It |
 | Years | All years or one period | Order It |
 | Ask with | Clues or pictures | Name It, once there are pictures |
 | Answer by | Picking from five or typing | Name It |
 | Names on pictures | On or off | Sort It, Place It, Race It, Order It and Match It, once there are pictures |
-| Coaching | On or off | Sort It, Place It, Race It and Name It |
+| Coaching | On or off | Sort It, Place It, Race It, Name It and Picture It |
 
 ### Coaching
 
@@ -194,6 +205,7 @@ Coaching explains wrong guesses, and it starts on. It helps people learn but can
 - **Sort It** says who the person was, such as "Banting shared a Nobel Prize for discovering insulin."
 - **Place It and Race It** say which way to go, such as "Pearson came later."
 - **Name It** says when the person you picked was in office.
+- **Picture It** says whose picture you tapped, and when the right person was in office.
 
 ## Look
 

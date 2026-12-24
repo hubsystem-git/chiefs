@@ -1,4 +1,4 @@
-// The rules of the six scored modes, with no drawing code. (Learn It has its own, in learning.js.) A game is a plain object, so it can be saved as is.
+// The rules of the seven scored modes, with no drawing code. (Learn It has its own, in learning.js.) A game is a plain object, so it can be saved as is.
 import { CARDS, DECKS, KNOWN_GG, PEOPLE, PERIODS, overlap, personOf, startYear, withJob } from './people.js';
 import { anyPictures, hasPicture } from './pictures.js';
 import { readAnswer } from './answers.js';
@@ -11,14 +11,15 @@ export const MODES = {
   order: { name: 'Order It', line: 'Put five people in order' },
   match: { name: 'Match It', line: 'Pair up leaders by their years' },
   name: { name: 'Name It', line: 'Work out who it is' },
+  picture: { name: 'Picture It', line: 'Find the face for the name' },
 };
-export const GUESSES = 3, SHORT = 15, LINE = 5, LINES = 3, PAIRS = 8;
+export const GUESSES = 3, SHORT = 15, LINE = 5, LINES = 3, PAIRS = 8, FACES = 6;
 export const DEFAULTS = { mode: 'sort', deck: 'na', gg: false, length: 'short', period: 3, ask: 'clues', by: 'pick', names: true, coach: true };
 
 // ---------- settings ----------
 
 export const onLine = mode => mode === 'place' || mode === 'race' || mode === 'order';
-const LENGTHS = { place: ['short', 'period', 'full'], race: ['short', 'period', 'full'], order: ['short', 'period'], sort: ['short', 'full'], name: ['short', 'full'] };
+const LENGTHS = { place: ['short', 'period', 'full'], race: ['short', 'period', 'full'], order: ['short', 'period'], sort: ['short', 'full'], name: ['short', 'full'], picture: ['short', 'full'] };
 export const lengthsFor = s => LENGTHS[s.mode] || [];
 
 // Which settings mean anything for this mode and deck.
@@ -28,7 +29,7 @@ export function applies(s) {
     deck: !both, gg: mode === 'sort' || (mode !== 'match' && s.deck !== 'us'),
     length: !!LENGTHS[mode], period: onLine(mode) && s.length === 'period',
     ask: mode === 'name' && peopleIn(s).some(hasPicture), by: mode === 'name',
-    names: anyPictures() && (both || onLine(mode)), coach: ['sort', 'place', 'race', 'name'].includes(mode),
+    names: anyPictures() && (both || onLine(mode)), coach: ['sort', 'place', 'race', 'name', 'picture'].includes(mode),
   };
 }
 // The settings a game is really played with: anything that doesn't apply is set to its plain value.
@@ -36,18 +37,23 @@ export function settle(s) {
   const on = applies(s), length = on.length ? (lengthsFor(s).includes(s.length) ? s.length : 'short') : null, now = { mode: s.mode, deck: on.deck ? s.deck : 'na', gg: on.gg && s.gg };
   const periods = periodsFor(now);
   return { ...now, length, period: length === 'period' ? (periods.includes(+s.period) ? +s.period : periods[0]) : null,
-    ask: s.mode === 'name' ? (on.ask && s.ask === 'pictures' ? 'pictures' : 'clues') : null, by: on.by ? s.by : null, names: on.names ? s.names : true, coach: on.coach ? s.coach : null };
+    ask: s.mode === 'name' ? (on.ask && s.ask === 'pictures' ? 'pictures' : 'clues') : null, by: on.by ? s.by : null, names: on.names ? s.names : s.mode !== 'picture' || !enoughPictures(now), coach: on.coach ? s.coach : null };
 }
 const jobsIn = s => [...DECKS[s.mode === 'sort' || s.mode === 'match' ? 'na' : s.deck].jobs, ...(s.gg && s.deck !== 'us' || s.gg && s.mode === 'sort' ? ['gg'] : [])];
 export const peopleIn = s => jobsIn(s).flatMap(withJob);
 export const cardsIn = (s, period = null) => peopleIn(s).flatMap(id => PEOPLE[id].cards).filter(id => !period || (startYear(CARDS[id]) >= PERIODS[period].from && startYear(CARDS[id]) <= PERIODS[period].to));
 export const periodsFor = s => Object.keys(PERIODS).map(Number).filter(p => cardsIn(s, p).length > LINE);
 
+// Picture It uses only people with a real picture, once a deck has enough of them. Until then it makes do with placeholders,
+// and since those have names on them, it's only practice: the score isn't kept.
+const enoughPictures = s => peopleIn(s).filter(hasPicture).length >= FACES;
+export const isPractice = s => s.mode === 'picture' && s.names;
+
 // Everyone a game could deal.
 export function pool(s) {
   if (onLine(s.mode)) return cardsIn(s, s.period);
   if (s.mode === 'sort') return [...peopleIn(s), ...withJob('no')];
-  return s.ask === 'pictures' ? peopleIn(s).filter(hasPicture) : peopleIn(s);
+  return s.ask === 'pictures' || (s.mode === 'picture' && !s.names) ? peopleIn(s).filter(hasPicture) : peopleIn(s);
 }
 export function gameSize(setup) {
   const s = settle(setup), n = pool(s).length;
@@ -130,6 +136,13 @@ export function fiveChoices(id, random = Math.random) {
   return shuffle([id, ...shuffle(near, random).slice(0, 4)], random).map(o => ({ id: o, text: PEOPLE[o].name }));
 }
 
+// Picture It: the right face among six, from the same office at around the same time. With only a few pictures, the other office fills in.
+export function sixFaces(id, from, random = Math.random) {
+  const when = o => CARDS[PEOPLE[o].cards[0]].rank, near = from.filter(o => o !== id).sort((a, b) => Math.abs(when(a) - when(id)) - Math.abs(when(b) - when(id)));
+  const same = near.filter(o => PEOPLE[o].job === PEOPLE[id].job).slice(0, 8), rest = near.filter(o => PEOPLE[o].job !== PEOPLE[id].job).slice(0, FACES - 1);
+  return shuffle([id, ...[...shuffle(same, random), ...rest].slice(0, FACES - 1)], random).map(o => ({ id: o }));
+}
+
 // ---------- playing ----------
 
 // ids: who to ask about, for a replay. line: who's on the timeline from the start. lines: Order It's lines.
@@ -150,9 +163,12 @@ export function newGame(setup, { ids, line, lines, replay = false, random = Math
   return g;
 }
 export const current = g => g.ids[g.at];
+// A game picked up again before the pictures have loaded still needs six people.
+const facesFor = s => { const list = pool(s); return list.length < FACES ? peopleIn(s) : list; };
 function prepare(g, random) {
   g.wrong = []; g.last = null;
-  g.choices = g.setup.by === 'pick' && g.phase === 'ask' ? fiveChoices(current(g), random) : null;
+  const id = g.phase === 'ask' ? current(g) : null;
+  g.choices = !id ? null : g.setup.mode === 'picture' ? sixFaces(id, facesFor(g.setup), random) : g.setup.by === 'pick' ? fiveChoices(id, random) : null;
 }
 export function next(g, random = Math.random) {
   g.at++;
@@ -191,7 +207,7 @@ export function drop(g, gap) {
   return { kind: 'wrong', way, beside, left: limited ? GUESSES - g.wrong.length : null };
 }
 
-// Sort It and Name It. `reply` is { pile }, { choice } (an index), { text } or { giveUp: true }.
+// Sort It, Name It and Picture It. `reply` is { pile }, { choice } (an index), { text } or { giveUp: true }.
 export function answer(g, reply) {
   const id = current(g);
   let got = { right: false, typo: false, other: null };

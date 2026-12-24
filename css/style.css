@@ -262,7 +262,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .pile[data-state=wrong] b::before { content: "\2717\00a0"; }
 
 /* ---------- order it: a row of people, or a list on a phone ---------- */
-.ordering, .matching { display: grid; grid-template: "bar" auto "page" minmax(0, 1fr) "under" auto / minmax(0, 1fr); height: 100%; gap: 10px; padding: 0 12px 12px; }
+.ordering, .matching, .picturing { display: grid; grid-template: "bar" auto "page" minmax(0, 1fr) "under" auto / minmax(0, 1fr); height: 100%; gap: 10px; padding: 0 12px 12px; }
 .ordering .plate { width: 100%; height: 100%; }
 .ordering .paper { display: grid; align-content: center; background: var(--wall); }
 .shelf-box { position: relative; display: grid; grid-template: "a c" auto "b b" auto / 1fr 1fr; gap: 18px 0; }
@@ -329,6 +329,23 @@ button { cursor: pointer; touch-action: manipulation; }
 .naming .say { min-height: 4.2em; }
 .naming .choice { min-height: 52px; font-size: 20px; }
 
+/* ---------- picture it: six faces, as big as they'll fit ---------- */
+.picturing .plate { width: 100%; height: 100%; }
+.picturing .paper { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px; padding: 18px; overflow: hidden; background: var(--wall); }
+.sought { font: 400 clamp(34px, 4.2vw, 50px)/1.05 var(--display); text-align: center; text-wrap: balance; }
+.faces { display: grid; grid-template-columns: repeat(var(--across, 3), var(--w)); justify-content: center; align-content: center; gap: var(--gap, 20px); }
+.pick { position: relative; display: grid; width: var(--w); padding: 0; border: 0; border-radius: 3px; background: none; }
+.pick .face { --w: inherit; width: 100%; }
+.pick:not(:disabled):active .face { background: var(--main-wash); }
+.pick:disabled { cursor: default; }
+.pick:disabled:not([data-state]) { opacity: .72; }
+.strip { position: absolute; inset: auto 1.5px 1.5px; padding: 4px 4px 5px; border-top: 1.5px solid var(--ink); background: var(--paper); font: 400 max(13px, calc(var(--w) * .105))/1.1 var(--serif); text-wrap: balance; }
+.pick[data-state]::after { position: absolute; z-index: 1; right: -8px; top: -9px; display: grid; place-items: center; width: 27px; height: 27px; border: 2px solid var(--paper); border-radius: 50%; font: 600 15px/1 var(--sans); }
+.pick[data-state=right] { box-shadow: 0 0 0 4px var(--right); } .pick[data-state=right]::after { content: "\2713"; background: var(--right); color: var(--on-place); }
+.pick[data-state=wrong] { box-shadow: 0 0 0 4px var(--wrong); } .pick[data-state=wrong]::after { content: "\2717"; background: var(--wrong); color: #fff; }
+.pick[data-state=missed] { box-shadow: 0 0 0 5px var(--missed); }
+.pick[data-state=missed] .strip { background: var(--missed); color: #1c1a10; }
+
 /* ---------- learn it ---------- */
 .bar-title { flex: 1; font: 400 24px/1.15 var(--serif); text-align: center; text-wrap: balance; }
 [data-kind=pick] .bar > :first-child { margin-right: 0; }
@@ -384,7 +401,7 @@ button { cursor: pointer; touch-action: manipulation; }
 .deck-choice svg { height: 44px; max-width: 100%; } .deck-choice .block { stroke: none; }
 .deck-choice:has(:checked) { border-color: var(--main); box-shadow: 0 0 0 1.5px var(--main); }
 .deck-choice[data-off] { opacity: .42; cursor: default; }
-.modes { display: grid; grid-auto-rows: minmax(42px, 1fr); }
+.modes { display: grid; grid-auto-rows: minmax(38px, 1fr); }
 .mode-choice { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 14px; padding: 3px 10px; border-radius: 3px; cursor: pointer; }
 .mode-choice + .mode-choice { border-top: 1px solid var(--rule); }
 .mode-choice b { display: block; font: 400 20px/1.15 var(--serif); white-space: nowrap; }
@@ -421,24 +438,34 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-layout=side] .key.has-resume { grid-template-rows: auto auto auto minmax(min-content, 340px) auto 1fr; }
 [data-layout=side] .key footer { align-self: end; }
 [data-layout=side] .mode-choice > span { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: baseline; gap: 6px; }
+/* The switches go two to a row. Each is on the left of its name, so it's clear which one it belongs to. */
+[data-layout=side] .toggle { grid-column: auto; grid-template: "switch title" auto "line line" auto / 40px minmax(0, 1fr); gap: 1px 9px; align-content: center; }
+[data-layout=side] .toggle > span { display: contents; }
+[data-layout=side] .toggle b { grid-area: title; font-size: 16px; } [data-layout=side] .toggle small { grid-area: line; } [data-layout=side] .toggle i { grid-area: switch; width: 40px; height: 24px; }
+[data-layout=side] .toggle i::after { width: 17px; height: 17px; margin: 2px; } [data-layout=side] .toggle input:checked + i::after { transform: translateX(16px); }
 @media (max-width: 1160px) {
   [data-layout=side] .mode-choice > span { grid-template-columns: 94px minmax(0, 1fr); }
-  [data-layout=side] .mode-choice b { font-size: 18.5px; }
+  [data-layout=side] .mode-choice b { font-size: 18.5px; } [data-layout=side] .toggle b { font-size: 15px; }
   [data-layout=side] .seg-choice { padding-inline: 2px; font-size: 15px; }
 }
 /* A short window, such as an older iPad on its side: tighten up so every setting still shows. */
 [data-layout=side][data-short=yes] .key { gap: 8px; padding-top: 10px; }
 [data-layout=side][data-short=yes] .deck-choice svg { height: 34px; }
-[data-layout=side][data-short=yes] .modes { grid-auto-rows: minmax(37px, 1fr); }
+[data-layout=side][data-short=yes] .modes { grid-auto-rows: minmax(34px, 1fr); } [data-layout=side][data-short=yes] .mode-choice { padding-block: 2px; } [data-layout=side][data-short=yes] .mode-choice .symbol { width: 28px; height: 28px; margin-inline: 1px; }
 [data-layout=side][data-short=yes] .seg-choice, [data-layout=side][data-short=yes] .toggle { min-height: 38px; }
 [data-layout=side][data-short=yes] .key footer { padding-block: 8px; }
 [data-layout=side][data-short=yes] .toggle small { display: none; }
-[data-layout=side][data-short=no] .key.has-resume { gap: 8px; }
+/* With a game to come back to, it takes one line instead of two. */
+@media (max-height: 880px) {
+  [data-layout=side] .key.has-resume { gap: 8px; } [data-layout=side] .has-resume header p { display: none; }
+  [data-layout=side] .resume { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 9px; } [data-layout=side] .resume small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  [data-layout=side] .resume .full { display: none; } [data-layout=side] .resume .abbr { display: inline; }
+}
 @media (max-height: 700px) { [data-layout=side] .key header p { display: none; } }
 @media (max-height: 670px) {
   [data-layout=side][data-short=yes] .key { gap: 7px; padding-top: 7px; }
   [data-layout=side][data-short=yes] .deck-choice svg { height: 28px; }
-  [data-layout=side][data-short=yes] .modes { grid-auto-rows: minmax(35px, 1fr); }
+  [data-layout=side][data-short=yes] .modes { grid-auto-rows: minmax(32px, 1fr); } [data-layout=side][data-short=yes] .mode-choice { padding-block: 1px; }
   [data-layout=side][data-short=yes] .key footer { padding-block: 5px; }
   [data-layout=side][data-short=yes] .key footer .main-button { min-height: 44px; }
 }
@@ -505,7 +532,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-size=small] .bar .plain-button { margin-right: 0; padding: 6px 14px; }
 [data-size=small] .bar > :first-child { flex-basis: auto; }
 [data-size=small] .score { flex-basis: auto; font-size: 19px; } [data-size=small] .score.time { font-size: 21px; }
-[data-size=small] .play, [data-size=small] .matching, [data-size=small] .quiz, [data-size=small] .ordering, [data-size=small] .sorting { padding-inline: 6px; gap: 6px; padding-bottom: 6px; }
+[data-size=small] .play, [data-size=small] .matching, [data-size=small] .quiz, [data-size=small] .ordering, [data-size=small] .picturing, [data-size=small] .sorting { padding-inline: 6px; gap: 6px; padding-bottom: 6px; }
 [data-size=small] .tray { padding: 9px; gap: 8px; }
 [data-size=small] .say { font-size: 16px; } [data-size=small] .prompt { font-size: 20px; } [data-size=small] .bar-title { font-size: 19px; }
 [data-size=small][data-layout=stack] .play[data-kind=line] .tray { gap: 6px 12px; }
@@ -523,6 +550,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-size=small] .match { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); } [data-size=small] .end { padding: 0 12px; gap: 7px; } [data-size=small] .end-name b { font-size: 16px; } [data-size=small] .end-name small { font-size: 13.5px; } [data-size=small] .end .face { --w: 36px; }
 [data-size=small] .naming .paper { padding: 16px 14px; gap: 14px; } [data-size=small] .asking { gap: 10px; } [data-size=small] .naming .prompt { font-size: 29px; } [data-size=small] .naming .clue { font-size: 20px; line-height: 1.35; }
 [data-size=small] .naming .choice { min-height: 46px; font-size: 18px; } [data-size=small] .naming .say { min-height: 2.8em; } [data-size=small] .question { gap: 12px; } [data-size=small] .question .face { --w: 84px; } [data-size=small] [data-ask=pictures] .question { justify-items: center; } [data-size=small] [data-ask=pictures] .question .face { --w: min(200px, 24vh); } [data-size=small] .naming .question:has(.face + .clue) { grid-template-columns: auto minmax(0, 1fr); align-items: center; } [data-size=small] .question:has(.face + .clue) .clue { font-size: 17px; }
+[data-size=small] .picturing .paper { gap: 9px; padding: 12px 10px; } [data-size=small] .sought { font-size: 30px; } [data-size=small][data-layout=stack] .picturing .under { min-height: 68px; } [data-size=small] .picturing .under .main-button { min-width: 96px; }
 [data-size=small] .choices { gap: 6px; } [data-size=small] .choice { min-height: 44px; padding: 4px 8px; }
 [data-size=small][data-keyboard=open] .typing { grid-template-columns: minmax(0, 1fr) auto; } [data-size=small][data-keyboard=open] .typing .row { flex-wrap: nowrap; gap: 6px; } [data-size=small][data-keyboard=open] .typing button { padding: 6px 10px; font-size: 15px; } [data-size=small][data-keyboard=open] .typing input { height: 48px; font-size: 19px; }
 [data-size=small] .lesson h1 { font-size: 27px; } [data-size=small] .clue { font-size: 18px; line-height: 1.36; } [data-size=small] .fact { font-size: 15.5px; } [data-size=small] .lesson .words > div { gap: 6px; }
@@ -554,6 +582,7 @@ label:has(:focus-visible) { outline: 3px solid var(--ask); outline-offset: 2px; 
 [data-size=small][data-layout=side] .heads { display: none; } [data-size=small][data-layout=side] .matching .paper { grid-template-rows: minmax(0, 1fr); } [data-size=small][data-layout=side] .col { grid-template-rows: repeat(var(--rows), minmax(26px, 1fr)); }
 [data-size=small][data-layout=side] .end-name { display: flex; align-items: baseline; gap: 9px; } [data-size=small][data-layout=side] .end[data-side=pm] .end-name { flex-direction: row-reverse; } [data-size=small][data-layout=side] .end .face { display: none; }
 [data-size=small][data-layout=side] .naming .paper { padding: 8px 14px; } [data-size=small][data-layout=side] .naming .choice, [data-size=small][data-layout=side] .lesson .choice { min-height: 37px; } [data-size=small][data-layout=side] .naming .say { min-height: 0; } [data-size=small][data-layout=side] .answering, [data-size=small][data-layout=side] .naming .after { gap: 7px; }
+[data-size=small][data-layout=side] .sought { font-size: 24px; } [data-size=small][data-layout=side] .picturing .paper { gap: 6px; padding: 8px 14px; }
 /* After a miss with this little room, keep only the right answer and the wrong pick. */
 [data-size=small][data-layout=side] .choices:has([data-state=missed]) .choice:not([data-state]) { display: none; }
 [data-size=small][data-layout=side] .lesson { gap: 7px; } [data-size=small][data-layout=side] .lesson .words { flex-direction: row; gap: 14px; margin-block: 0; } [data-size=small][data-layout=side] .lesson .words:not(:has(.face)) { flex-direction: column; gap: 6px; } [data-size=small][data-layout=side] .lesson .words .face { --w: 92px; flex: none; align-self: start; }

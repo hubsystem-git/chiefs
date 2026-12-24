@@ -5,6 +5,7 @@ import { lineGame } from './linegame.js';
 import { orderGame } from './ordergame.js';
 import { matchGame } from './matchgame.js';
 import { nameGame } from './namegame.js';
+import { pictureGame } from './picturegame.js';
 import { resultsScreen } from './results.js';
 import { erasScreen } from './erascreen.js';
 import { lessonScreen } from './lesson.js';
@@ -12,7 +13,7 @@ import { newGame } from './rules.js';
 import { askGitHub, readList } from './pictures.js';
 import * as store from './store.js';
 
-const root = document.getElementById('app'), GAMES = { learn: lessonScreen, sort: sortGame, place: lineGame, race: lineGame, order: orderGame, match: matchGame, name: nameGame };
+const root = document.getElementById('app'), GAMES = { learn: lessonScreen, sort: sortGame, place: lineGame, race: lineGame, order: orderGame, match: matchGame, name: nameGame, picture: pictureGame };
 let screen = null;
 const now = { name: 'start', game: null };
 
@@ -47,7 +48,8 @@ window.visualViewport?.addEventListener('resize', fitScreen);
 
 async function boot(saved) {
   fitScreen();
-  const fonts = Promise.all(['400 16px "Caslon Text"', '400 16px "Caslon Display"', '400 16px Cabin', '600 16px Cabin'].map(f => document.fonts.load(f))).catch(() => {});
+  // Everything the chart measures has to be loaded first, or its headings come out too wide.
+  const fonts = Promise.all(['400 16px "Caslon Text"', 'italic 400 16px "Caslon Text"', '700 16px "Caslon Text"', '400 16px "Caslon Display"', '400 16px Cabin', '600 16px Cabin'].map(f => document.fonts.load(f))).catch(() => {});
   await Promise.race([Promise.all([fonts, readList()]), new Promise(done => setTimeout(done, 2500))]);
   try { sessionStorage.removeItem('refetched'); } catch { /* blocked storage */ } // see index.html
   // Come back to the same screen after a new version loads. A race can't be paused, so it starts over.

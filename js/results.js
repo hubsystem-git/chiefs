@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { CARDS, JOBS, PEOPLE, personOf } from './people.js';
 import { CLUES } from './clues.js';
-import { MODES, replayOf, tally } from './rules.js';
+import { MODES, isPractice, replayOf, tally } from './rules.js';
 import { TERMS, Start, clock, rank, when, whole, years } from './words.js';
 import { lineView } from './line.js';
 import { settingName } from './start.js';
@@ -12,7 +12,7 @@ export function resultsScreen({ go, begin }, g) {
   const score = t.timed ? clock(t.ms) : `${t.points} of ${t.outOf}`, moved = t.outOf - t.points;
   const parts = s.mode === 'order' ? [`${t.points} in order`, moved && `${moved} had to move`] : [`${t.firstTry} right${timeline ? ' first time' : ''}`, t.later && `${t.later} on a later guess`, !t.timed && t.missed.length && `${t.missed.length} missed`];
   const beat = before && (t.timed ? `your best time was ${clock(before.ms)}` : `your best was ${before.points}`);
-  const bestText = g.replay ? 'Replays don\'t count toward your best.' : isBest ? (before ? `A new best. Before this, ${beat}.` : 'Your first score for this game, so it\'s your best so far.')
+  const bestText = g.replay ? 'Replays don\'t count toward your best.' : isPractice(s) ? 'The names were showing, so this doesn\'t count toward your best.' : isBest ? (before ? `A new best. Before this, ${beat}.` : 'Your first score for this game, so it\'s your best so far.')
     : `Your best is ${t.timed ? clock(before.ms) : `${before.points} of ${before.outOf}`}.`;
   const row = id => {
     const p = personOf(id), c = CARDS[id], pair = s.mode === 'match' ? PEOPLE[g.pairs[id]] : null;

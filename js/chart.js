@@ -56,8 +56,9 @@ export function chart(host, options) {
     const cards = Object.values(CARDS).filter(c => jobs.includes(c.job)).map(c => { const [a, b] = spanOf(c.id); return { ...c, a, b }; }).filter(c => c.b > o.from && c.a < o.to);
     for (const c of cards) { c.p = at(c.a); c.q = Math.max(at(c.b), c.p + 2.5); out.push(box(c.job, c.p, c.q, { class: 'shore' })); }
 
-    // Canada's column is empty until 1867.
-    if (lanes.pm != null && o.from < 1840) {
+    // Canada's column is empty until 1867. On a small chart, that stretch has room for its name or a button, but not both.
+    const crowded = tall && eventsAt == null && at(1867.5) - at(o.from) < 150;
+    if (lanes.pm != null && o.from < 1840 && !crowded) {
       const a = at(o.from), b = at(1867.5), cx = tall ? lanes.pm + wide / 2 : (a + b) / 2, cy = tall ? (a + b) / 2 : lanes.pm + wide * 0.3;
       if (b - a > (tall ? 90 : 170)) out.push(svg('text', { class: 'sea-name', x: cx, y: cy - 6 }, svg('tspan', { x: cx }, 'Before'), svg('tspan', { x: cx, dy: '1.35em' }, 'Confederation')));
     }
@@ -91,14 +92,14 @@ export function chart(host, options) {
       const text = `${g.done ? '\u2713 ' : ''}${g.name}`, size = Math.min(16, 16 * (wide - 10) / widthOf(text, `700 16px ${SERIF}`));
       marks.push(svg('text', { class: 'group', x: lanes[job] + wide / 2, y: (a + b) / 2 + 6, style: `font-size:${size.toFixed(1)}px` }, text));
     }
-    if (tall) for (const j of jobs) {
-      const title = JOBS[j].many[0].toUpperCase() + JOBS[j].many.slice(1), size = Math.min(21, 21 * (wide - 2) / widthOf(title, `italic 400 21px ${SERIF}`));
-      marks.push(svg('text', { class: 'lane', x: lanes[j] + wide / 2, y: 29, style: `font-size:${size.toFixed(1)}px` }, title));
+    if (tall) {
+      const titles = jobs.map(j => JOBS[j].many[0].toUpperCase() + JOBS[j].many.slice(1)), size = Math.min(21, ...titles.map(title => 21 * (wide - 6) / widthOf(title, `italic 400 21px ${SERIF}`)));
+      jobs.forEach((j, i) => marks.push(svg('text', { class: 'lane', x: lanes[j] + wide / 2, y: 29, style: `font-size:${size.toFixed(1)}px` }, titles[i])));
     }
     root.replaceChildren(...out, ...marks);
 
     // The middle of an empty stretch of sea, where a button can go without covering anyone.
-    const sheet = host.closest('.sheet'), free = tall ? [eventsAt != null ? eventsAt + (mixed ? middle : GUTTER) / 2 : lanes.pm + wide / 2, eventsAt != null ? t - 46 : at(1853)] : [at(1867.5) / 2, lanes.pm + wide * (at(1867.5) > 170 ? 0.74 : 0.5)];
+    const sheet = host.closest('.sheet'), free = tall ? [eventsAt != null ? eventsAt + (mixed ? middle : GUTTER) / 2 : lanes.pm + wide / 2, eventsAt != null ? t - 46 : at(crowded ? 1827 : 1853)] : [at(1867.5) / 2, lanes.pm + wide * (at(1867.5) > 170 ? 0.74 : 0.5)];
     sheet.style.setProperty('--free-x', `${free[0]}px`); sheet.style.setProperty('--free-y', `${free[1]}px`);
 
     // The black and white blocks around the sheet become a scale of decades.

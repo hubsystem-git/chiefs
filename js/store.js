@@ -1,5 +1,5 @@
 // Keeps settings, best scores, finished lessons and an unfinished game in this browser. The game still works if storage is blocked.
-import { DEFAULTS, MODES, beats, bestKey, tally } from './rules.js';
+import { DEFAULTS, MODES, beats, bestKey, isPractice, tally } from './rules.js';
 import { CARDS, DECKS, PEOPLE } from './people.js';
 import { ERA } from './eras.js';
 
@@ -15,10 +15,10 @@ export function setup() {
 export function saveSetup(s) { saved.setup = s; write(); }
 
 export const best = s => saved.best?.[bestKey(s)] || null;
-// Records a finished game. Returns the best from before, and whether this one beat it. Replays never count.
+// Records a finished game. Returns the best from before, and whether this one beat it. Replays and practice never count.
 export function record(g) {
   const key = g.key, before = saved.best?.[key] || null, now = tally(g);
-  if (g.replay) return { before, isBest: false };
+  if (g.replay || isPractice(g.setup)) return { before, isBest: false };
   const isBest = beats(g.setup.mode, now, before);
   if (isBest) { (saved.best ??= {})[key] = { points: now.points, outOf: now.outOf, ms: now.ms, on: Date.now() }; write(); }
   return { before, isBest };

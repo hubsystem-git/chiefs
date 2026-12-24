@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as R from '../js/rules.js';
 import { CARDS, PEOPLE, PERIODS, overlap, personOf, startYear, withJob } from '../js/people.js';
-import { afterDrop, afterNaming, afterSorting } from '../js/words.js';
+import { afterDrop, afterNaming, afterPicturing, afterSorting } from '../js/words.js';
+import { forget, take } from '../js/pictures.js';
 
 const setup = o => ({ ...R.DEFAULTS, ...o });
 const jobs = ids => ids.reduce((n, id) => { const { job } = personOf(id); n[job] = (n[job] || 0) + 1; return n; }, {});
@@ -142,4 +143,32 @@ test('best scores are separate for each combination that matters, and only those
   assert.equal(key({ mode: 'place', deck: 'us', gg: true }), key({ mode: 'place', deck: 'us', gg: false })); assert.equal(key({ mode: 'sort', length: 'period' }), key({ mode: 'sort', length: 'short' }));
   assert.equal(key({ mode: 'order', length: 'full' }), key({ mode: 'order', length: 'short' })); assert.equal(key({ mode: 'place', length: 'short', period: 2 }), key({ mode: 'place', length: 'short', period: 3 }));
   assert.ok(R.beats('race', { ms: 900 }, { ms: 1000 })); assert.ok(!R.beats('place', { points: 5 }, { points: 5 }));
+});
+test('Picture It: six faces, the right one once, from the same office close by', () => {
+  for (const o of [{}, { deck: 'ca' }, { deck: 'us' }, { gg: true }]) {
+    const g = R.newGame(setup({ mode: 'picture', length: 'full', ...o }));
+    while (g.phase !== 'over') {
+      const id = R.current(g), ids = g.choices.map(c => c.id); assert.equal(new Set(ids).size, 6); assert.equal(ids.filter(x => x === id).length, 1);
+      const list = withJob(PEOPLE[id].job); assert.ok(ids.every(x => PEOPLE[x].job === PEOPLE[id].job && Math.abs(list.indexOf(x) - list.indexOf(id)) <= 8), `${id}: ${ids}`);
+      R.answer(g, { choice: ids.indexOf(id) }); R.next(g);
+    }
+    assert.equal(R.tally(g).points, g.ids.length);
+  }
+  assert.equal(R.newGame(setup({ mode: 'picture' })).ids.length, 15);
+});
+test('Picture It: once six people have pictures, only they come up', () => {
+  const s = setup({ mode: 'picture' }), some = ['washington', 'lincoln', 'obama', 'macdonald', 'pearson'];
+  take(some.map(id => `${id}.jpg`)); assert.ok(R.isPractice(R.settle(s))); assert.equal(R.gameSize(s), 15);
+  take(['campbell.jpg']); some.push('campbell'); assert.ok(!R.isPractice(R.settle(s))); assert.equal(R.gameSize(s), 6);
+  // Too few from one office to fill six, so the other one helps out, and nobody without a picture does.
+  const g = R.newGame(s); while (g.phase !== 'over') { assert.deepEqual(g.choices.map(c => c.id).sort(), [...some].sort()); R.answer(g, { choice: 0 }); R.next(g); }
+  // The US deck still has only three pictures, so it's still on placeholders.
+  assert.equal(R.gameSize({ ...s, deck: 'us', length: 'full' }), 45);
+  // A game picked up again before the pictures have loaded still has six people to choose from.
+  const kept = R.newGame(s); some.forEach(forget); R.answer(kept, { choice: 0 }); R.next(kept); assert.equal(new Set(kept.choices.map(c => c.id)).size, 6);
+});
+test('Picture It says who was picked, and who was wanted', () => {
+  const g = R.newGame(setup({ mode: 'picture' }), { ids: ['lincoln'] }), i = g.choices.findIndex(c => c.id !== 'lincoln'), last = R.answer(g, { choice: i });
+  assert.equal(afterPicturing(g, last, 'lincoln'), `That's ${PEOPLE[g.choices[i].id].name}. Lincoln was president, 1861–65.`); assert.deepEqual(R.replayOf(g).ids, ['lincoln']);
+  assert.equal(afterPicturing({ setup: { coach: false } }, last, 'lincoln'), 'The right one is in yellow.'); assert.equal(afterPicturing(g, { right: true }, 'pearson'), 'Right. 14th prime minister, 1963–68.');
 });

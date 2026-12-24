@@ -65,4 +65,8 @@ export function afterNaming(g, last, id) {
   if (g.setup.coach && last.other) lines.push(about(last.other));
   return lines.join(' ');
 }
+export function afterPicturing(g, last, id) {
+  if (last.right) return `Right. ${Start(rank(PEOPLE[id]))}.`;
+  return g.setup.coach ? `That's ${PEOPLE[last.other].name}. ${about(id)}` : 'The right one is in yellow.';
+}
 export const askWhich = ids => `Which one: ${ids.map(id => PEOPLE[id].name).join(' or ')}? That didn't use up your guess.`;
